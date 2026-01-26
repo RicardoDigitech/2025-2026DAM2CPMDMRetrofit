@@ -1,13 +1,16 @@
 package ricardosornosa.a2025_2026dam2cpmdmretrofit;
 
+import android.content.DialogInterface;
 import android.os.Bundle;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import android.util.Log;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.Toast;
 
 import java.util.ArrayList;
@@ -51,7 +54,69 @@ public class MainActivity extends AppCompatActivity {
         binding.fab.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                insertarAlbum().show();
+            }
+        });
+    }
 
+    private AlertDialog insertarAlbum() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("Insertar álbum");
+        EditText txtTitulo = new EditText(this);
+        builder.setView(txtTitulo);
+        builder.setCancelable(false);
+        builder.setNegativeButton("CANCELAR", null);
+        builder.setPositiveButton("INSERTAR", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                String titulo = txtTitulo.getText().toString();
+                if (titulo.isEmpty()) {
+                    return;
+                }
+                AlbumModel a = new AlbumModel();
+                a.setTitulo(titulo);
+                a.setUserId(1);
+                doPostAlbum(a);
+                //doPostAlbumForm(1, titulo);
+            }
+        });
+        return builder.create();
+    }
+
+    private void doPostAlbumForm(int i, String titulo) {
+        Retrofit retrofit = RetrofitObject.getConexion();
+        ApiConnections api = retrofit.create(ApiConnections.class);
+        Call<AlbumModel> postAlbum = api.postAlbumForm(i, titulo);
+        postAlbum.enqueue(new Callback<AlbumModel>() {
+            @Override
+            public void onResponse(Call<AlbumModel> call, Response<AlbumModel> response) {
+                if (response.code() == HttpsURLConnection.HTTP_CREATED) {
+                    albumList.add(0, response.body());
+                    adapter.notifyItemInserted(0);
+                }
+            }
+
+            @Override
+            public void onFailure(Call<AlbumModel> call, Throwable t) {
+            }
+        });
+    }
+
+    private void doPostAlbum(AlbumModel a) {
+        Retrofit retrofit = RetrofitObject.getConexion();
+        ApiConnections api = retrofit.create(ApiConnections.class);
+        Call<AlbumModel> postAlbum = api.postAlbum(a);
+        postAlbum.enqueue(new Callback<AlbumModel>() {
+            @Override
+            public void onResponse(Call<AlbumModel> call, Response<AlbumModel> response) {
+                if (response.code() == HttpsURLConnection.HTTP_CREATED) {
+                    albumList.add(0, response.body());
+                    adapter.notifyItemInserted(0);
+                }
+            }
+
+            @Override
+            public void onFailure(Call<AlbumModel> call, Throwable t) {
             }
         });
     }
